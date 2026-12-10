@@ -558,8 +558,8 @@ export class OverviewPage implements OnInit {
     this.store.breadcrumbs.set(['Reports', 'Overview']);
     this.store.headerAction.set(null);
 
-    const saved = this.store.overviewFilter();
-    this.setFormValues(saved);
+    this.store.overviewFilter.set({ ...EMPTY_OVERVIEW_FILTER });
+    this.setFormValues(EMPTY_OVERVIEW_FILTER);
   }
 
   onDateChange(value: string): void {
@@ -663,12 +663,7 @@ export class OverviewPage implements OnInit {
   }
 
   resetFilters(): void {
-    this.sectorValue.set('');
-    this.governorateValue.set('');
-    this.facilityValue.set('');
-    this.surveyorValue.set('');
-    this.dateValue.set('');
-    this.filterForm.setValue({ ...EMPTY_OVERVIEW_FILTER });
+    this.setFormValues(EMPTY_OVERVIEW_FILTER);
     this.store.overviewFilter.set({ ...EMPTY_OVERVIEW_FILTER });
   }
 

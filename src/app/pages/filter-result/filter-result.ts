@@ -11,7 +11,6 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import {
-  DEFAULT_OVERVIEW_FILTER,
   EMPTY_OVERVIEW_FILTER,
   HealthTrackStore,
   LatestSurveyRow,
@@ -330,13 +329,13 @@ export class FilterResultPage implements OnInit {
   readonly isLoading = signal(false);
   readonly selectedSurvey = signal<LatestSurveyRow | null>(null);
 
-  readonly sectorValue = signal(DEFAULT_OVERVIEW_FILTER.sector);
-  readonly governorateValue = signal(DEFAULT_OVERVIEW_FILTER.governorate);
-  readonly facilityValue = signal(DEFAULT_OVERVIEW_FILTER.facility);
-  readonly surveyorValue = signal(DEFAULT_OVERVIEW_FILTER.surveyor);
-  readonly dateValue = signal(DEFAULT_OVERVIEW_FILTER.date);
+  readonly sectorValue = signal(EMPTY_OVERVIEW_FILTER.sector);
+  readonly governorateValue = signal(EMPTY_OVERVIEW_FILTER.governorate);
+  readonly facilityValue = signal(EMPTY_OVERVIEW_FILTER.facility);
+  readonly surveyorValue = signal(EMPTY_OVERVIEW_FILTER.surveyor);
+  readonly dateValue = signal(EMPTY_OVERVIEW_FILTER.date);
 
-  readonly appliedFilter = signal<OverviewFilterState>({ ...DEFAULT_OVERVIEW_FILTER });
+  readonly appliedFilter = signal<OverviewFilterState>({ ...EMPTY_OVERVIEW_FILTER });
 
   readonly sectorOptions = computed(() => this.store.getSectorOptions(this.dateValue()));
   readonly governorateOptions = computed(() =>
@@ -355,11 +354,11 @@ export class FilterResultPage implements OnInit {
   );
 
   readonly filterForm = new FormGroup({
-    date: new FormControl(DEFAULT_OVERVIEW_FILTER.date, { nonNullable: true }),
-    sector: new FormControl(DEFAULT_OVERVIEW_FILTER.sector, { nonNullable: true }),
-    governorate: new FormControl(DEFAULT_OVERVIEW_FILTER.governorate, { nonNullable: true }),
-    facility: new FormControl(DEFAULT_OVERVIEW_FILTER.facility, { nonNullable: true }),
-    surveyor: new FormControl(DEFAULT_OVERVIEW_FILTER.surveyor, { nonNullable: true }),
+    date: new FormControl(EMPTY_OVERVIEW_FILTER.date, { nonNullable: true }),
+    sector: new FormControl(EMPTY_OVERVIEW_FILTER.sector, { nonNullable: true }),
+    governorate: new FormControl(EMPTY_OVERVIEW_FILTER.governorate, { nonNullable: true }),
+    facility: new FormControl(EMPTY_OVERVIEW_FILTER.facility, { nonNullable: true }),
+    surveyor: new FormControl(EMPTY_OVERVIEW_FILTER.surveyor, { nonNullable: true }),
   });
 
   readonly filteredRows = computed(() =>
@@ -422,6 +421,7 @@ export class FilterResultPage implements OnInit {
         clearTimeout(this.queryTimer);
         this.queryTimer = null;
       }
+      this.store.overviewFilter.set({ ...EMPTY_OVERVIEW_FILTER });
     });
   }
 

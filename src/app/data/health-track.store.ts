@@ -54,14 +54,6 @@ export interface OverviewFilterState {
   date: string;
 }
 
-export const DEFAULT_OVERVIEW_FILTER: OverviewFilterState = {
-  sector: 'Curative Sector',
-  governorate: 'Cairo',
-  facility: 'Kasr Al-Aini Hospital',
-  surveyor: 'Hassan Mohamed',
-  date: '01/01/2024 - 09/01/2024',
-};
-
 export const EMPTY_OVERVIEW_FILTER: OverviewFilterState = {
   sector: '',
   governorate: '',
@@ -587,7 +579,7 @@ export class HealthTrackStore {
   ];
 
   readonly filterResultSurveys: LatestSurveyRow[] = [
-    // 12 rows matching DEFAULT_OVERVIEW_FILTER (Curative Sector > Cairo > Kasr Al-Aini Hospital, Hassan Mohamed, 01/01/2024 - 09/01/2024)
+    // Curative Sector > Cairo > Kasr Al-Aini Hospital, Hassan Mohamed, Jan 01 - Jan 09, 2024
     {
       id: 'fr1',
       survey: 'Patient Satisfac...',
@@ -1228,7 +1220,7 @@ export class HealthTrackStore {
   });
 
   // Active filter values for Overview -> Filter Result
-  readonly overviewFilter = signal<OverviewFilterState>({ ...DEFAULT_OVERVIEW_FILTER });
+  readonly overviewFilter = signal<OverviewFilterState>({ ...EMPTY_OVERVIEW_FILTER });
 
   getSurveysInDateRange(date: string): LatestSurveyRow[] {
     const dateRange = this.parseDateRange(date);
