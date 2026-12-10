@@ -91,7 +91,7 @@ type AlertSortField =
                 </th>
                 <th class="py-3.5 px-4 whitespace-nowrap">
                   <button type="button" (click)="toggleSort('hospital')" class="inline-flex items-center gap-1.5 hover:text-[#111827] cursor-pointer">
-                    <span>Hospital</span>
+                    <span>Facility</span>
                     <mat-icon class="!text-[15px] !w-[15px] !h-[15px] text-[#94A3B8]">swap_vert</mat-icon>
                   </button>
                 </th>
