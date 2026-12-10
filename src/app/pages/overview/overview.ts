@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import {
+  CriticalAlertRecord,
   EMPTY_OVERVIEW_FILTER,
   HealthTrackStore,
   LatestSurveyRow,
@@ -11,6 +12,7 @@ import {
 import { DarkTooltip } from '../../shared/dark-tooltip';
 import { DateRangePicker } from '../../shared/date-range-picker';
 import { SearchableSelect } from '../../shared/searchable-select';
+import { TooltipPortalService } from '../../shared/tooltip-portal.service';
 
 type SortField = 'survey' | 'surveyor' | 'submittedAt' | 'relatedTo' | 'score';
 
@@ -254,24 +256,38 @@ type SortField = 'survey' | 'surveyor' | 'submittedAt' | 'relatedTo' | 'score';
               </a>
             </div>
 
-            <div class="mt-4 space-y-3.5">
+            <div class="mt-3 space-y-2.5">
               @for (alert of topCriticalAlerts(); track alert.id) {
                 <button
                   type="button"
-                  (click)="openAlertDetails(alert.alert)"
-                  class="w-full text-left group cursor-pointer"
+                  (mouseenter)="showAlertTooltip(alert, $event)"
+                  (mouseleave)="hideAlertTooltip(alert)"
+                  (focusin)="showAlertTooltip(alert, $event)"
+                  (focusout)="hideAlertTooltip(alert)"
+                  (click)="openAlertDetails(alert)"
+                  class="w-full text-left group cursor-pointer rounded-xl p-1.5 -mx-1.5 hover:bg-[#F8FAFC] transition-colors block"
                 >
-                  <div class="flex items-start gap-2.5">
-                    <mat-icon class="!text-[18px] !w-[18px] !h-[18px] !text-[#EF4444] shrink-0 mt-0.5">
-                      warning_amber
-                    </mat-icon>
-                    <span class="text-[12.5px] font-medium text-[#111827] group-hover:text-[#0D74FF] transition-colors leading-snug">
-                      {{ alert.alert }}
+                  <span class="flex items-start justify-between gap-2">
+                    <span class="flex items-start gap-2.5 min-w-0">
+                      <mat-icon class="!text-[18px] !w-[18px] !h-[18px] !text-[#EF4444] shrink-0 mt-0.5">
+                        warning_amber
+                      </mat-icon>
+                      <span class="text-[12.5px] font-medium text-[#111827] group-hover:text-[#0D74FF] transition-colors leading-snug">
+                        {{ alert.ruleName }}
+                      </span>
                     </span>
-                  </div>
-                  <div class="ml-7 mt-1.5 px-3 py-1 bg-[#F3F4F6] group-hover:bg-[#EFF6FF] rounded-md text-[11px] font-medium text-[#6B7280] transition-colors">
-                    {{ alert.hospitalLabel }}
-                  </div>
+                    <span class="text-[11px] font-normal text-[#6B7280] whitespace-nowrap shrink-0 tabular-nums mt-0.5">
+                      {{ alert.raisedAt }}
+                    </span>
+                  </span>
+                  <span class="flex flex-col gap-[4px] ml-7 mt-1.5 px-3 py-2 bg-[#F3F4F6] group-hover:bg-[#EFF6FF] rounded-md transition-colors min-w-0">
+                    <span class="block text-[12px] font-medium text-[#111827] truncate">
+                      {{ alert.hospital }}
+                    </span>
+                    <span class="block text-[11px] font-normal text-[#6B7280] truncate">
+                      {{ alert.questionText }}
+                    </span>
+                  </span>
                 </button>
               }
             </div>
@@ -500,6 +516,14 @@ type SortField = 'survey' | 'surveyor' | 'submittedAt' | 'relatedTo' | 'score';
 export class OverviewPage implements OnInit {
   readonly store = inject(HealthTrackStore);
   private readonly router = inject(Router);
+  private readonly tooltipPortal = inject(TooltipPortalService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.tooltipPortal.hide();
+    });
+  }
 
   readonly targetTab = signal<'below' | 'meets'>('below');
   readonly hospitalPage = signal<1 | 2>(1);
@@ -537,7 +561,7 @@ export class OverviewPage implements OnInit {
     surveyor: new FormControl('', { nonNullable: true }),
   });
 
-  readonly topCriticalAlerts = computed(() => this.store.criticalAlerts.slice(0, 3));
+  readonly topCriticalAlerts = computed(() => this.store.getSortedCriticalAlerts().slice(0, 3));
 
   readonly visibleHospitals = computed(() => {
     if (this.targetTab() === 'meets') {
@@ -651,9 +675,36 @@ export class OverviewPage implements OnInit {
     }
   }
 
-  openAlertDetails(alertTitle: string): void {
-    this.router.navigate(['/overview/critical-alerts/details'], {
-      queryParams: { alert: alertTitle },
+  showAlertTooltip(alert: CriticalAlertRecord, event: Event): void {
+    const referenceEl = event.currentTarget as HTMLElement | null;
+    if (!referenceEl) {
+      return;
+    }
+
+    this.tooltipPortal.scheduleShowDetails(
+      alert,
+      referenceEl,
+      [
+        { label: 'Hospital', value: alert.hospital },
+        { label: 'Division', value: alert.division },
+        { label: 'Survey', value: alert.surveyName },
+        { label: 'Question', value: alert.questionText },
+        { label: 'Answer', value: alert.answer },
+        { label: 'Surveyor', value: alert.surveyorName },
+        { label: 'Date', value: alert.raisedAt },
+      ],
+      { placement: 'left-start', delayMs: 300 }
+    );
+  }
+
+  hideAlertTooltip(alert: CriticalAlertRecord): void {
+    this.tooltipPortal.hide(alert);
+  }
+
+  openAlertDetails(alert: CriticalAlertRecord): void {
+    this.tooltipPortal.hide(alert);
+    this.router.navigate(['/survey-details', alert.surveyId], {
+      queryParams: { alert: alert.id },
     });
   }
 

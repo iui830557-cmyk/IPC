@@ -13,14 +13,14 @@ import { MatIconModule } from '@angular/material/icon';
 import {
   EMPTY_OVERVIEW_FILTER,
   HealthTrackStore,
-  LatestSurveyRow,
   OverviewFilterState,
+  OverviewSurveyRecord,
 } from '../../data/health-track.store';
 import { DarkTooltip } from '../../shared/dark-tooltip';
 import { DateRangePicker } from '../../shared/date-range-picker';
 import { SearchableSelect } from '../../shared/searchable-select';
 
-type FilterSortField = 'survey' | 'surveyor' | 'submittedAt' | 'relatedTo';
+type FilterSortField = 'surveyName' | 'surveyorName' | 'submittedAt' | 'relatedTo';
 
 @Component({
   selector: 'app-filter-result-page',
@@ -34,31 +34,31 @@ type FilterSortField = 'survey' | 'surveyor' | 'submittedAt' | 'relatedTo';
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="border-b border-[#EAEDF2] text-[12.5px] font-medium text-[#4B5563]">
-                <th class="py-3.5 px-5 whitespace-nowrap">
-                  <button type="button" (click)="toggleSort('survey')" class="inline-flex items-center gap-1.5 hover:text-[#111827] cursor-pointer">
+                <th class="py-3.5 px-3.5 whitespace-nowrap">
+                  <button type="button" (click)="toggleSort('surveyName')" class="inline-flex items-center gap-1.5 hover:text-[#111827] cursor-pointer">
                     <span>Show Surveys</span>
                     <mat-icon class="!text-[15px] !w-[15px] !h-[15px] text-[#94A3B8]">swap_vert</mat-icon>
                   </button>
                 </th>
-                <th class="py-3.5 px-5 whitespace-nowrap">
-                  <button type="button" (click)="toggleSort('surveyor')" class="inline-flex items-center gap-1.5 hover:text-[#111827] cursor-pointer">
+                <th class="py-3.5 px-3.5 whitespace-nowrap">
+                  <button type="button" (click)="toggleSort('surveyorName')" class="inline-flex items-center gap-1.5 hover:text-[#111827] cursor-pointer">
                     <span>Surveyor</span>
                     <mat-icon class="!text-[15px] !w-[15px] !h-[15px] text-[#94A3B8]">swap_vert</mat-icon>
                   </button>
                 </th>
-                <th class="py-3.5 px-5 whitespace-nowrap">
+                <th class="py-3.5 px-3.5 whitespace-nowrap">
                   <button type="button" (click)="toggleSort('submittedAt')" class="inline-flex items-center gap-1.5 hover:text-[#111827] cursor-pointer">
                     <span>Submitted at</span>
                     <mat-icon class="!text-[15px] !w-[15px] !h-[15px] text-[#94A3B8]">swap_vert</mat-icon>
                   </button>
                 </th>
-                <th class="py-3.5 px-5 whitespace-nowrap">
+                <th class="py-3.5 px-3.5 whitespace-nowrap">
                   <button type="button" (click)="toggleSort('relatedTo')" class="inline-flex items-center gap-1.5 hover:text-[#111827] cursor-pointer">
                     <span>Related to</span>
                     <mat-icon class="!text-[15px] !w-[15px] !h-[15px] text-[#94A3B8]">swap_vert</mat-icon>
                   </button>
                 </th>
-                <th class="py-3.5 px-5 text-center whitespace-nowrap">Actions</th>
+                <th class="py-3.5 px-3.5 text-center whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[#F1F3F7] text-[13px] text-[#111827]">
@@ -74,23 +74,35 @@ type FilterSortField = 'survey' | 'surveyor' | 'submittedAt' | 'relatedTo';
               } @else {
                 @for (row of pagedRows(); track row.id) {
                   <tr class="hover:bg-[#F8FAFC] transition-colors">
-                    <td class="py-3.5 px-5 whitespace-nowrap font-medium">
-                      <app-dark-tooltip [text]="row.surveyFull || row.survey" [placement]="$first ? 'bottom' : 'top'">
-                        <span class="cursor-default">{{ row.survey }}</span>
+                    <td class="py-3.5 px-3.5 font-medium">
+                      <app-dark-tooltip
+                        [text]="row.surveyName"
+                        [placement]="$first ? 'bottom' : 'top'"
+                        [onlyWhenTruncated]="true"
+                      >
+                        <span class="block max-w-[175px] truncate cursor-default">{{ row.surveyName }}</span>
                       </app-dark-tooltip>
                     </td>
-                    <td class="py-3.5 px-5 whitespace-nowrap text-[#374151]">
-                      <app-dark-tooltip [text]="row.surveyorFull || row.surveyor" [placement]="$first ? 'bottom' : 'top'">
-                        <span class="cursor-default">{{ row.surveyor }}</span>
+                    <td class="py-3.5 px-3.5 text-[#374151]">
+                      <app-dark-tooltip
+                        [text]="row.surveyorName"
+                        [placement]="$first ? 'bottom' : 'top'"
+                        [onlyWhenTruncated]="true"
+                      >
+                        <span class="block max-w-[160px] truncate cursor-default">{{ row.surveyorName }}</span>
                       </app-dark-tooltip>
                     </td>
-                    <td class="py-3.5 px-5 whitespace-nowrap text-[#374151] tabular-nums">{{ row.submittedAt }}</td>
-                    <td class="py-3.5 px-5 whitespace-nowrap text-[#374151]">
-                      <app-dark-tooltip [text]="row.relatedToFull || row.relatedTo" [placement]="$first ? 'bottom' : 'top'">
-                        <span class="cursor-default">{{ row.relatedTo }}</span>
+                    <td class="py-3.5 px-3.5 whitespace-nowrap text-[#374151] tabular-nums">{{ row.submittedAt }}</td>
+                    <td class="py-3.5 px-3.5 text-[#374151]">
+                      <app-dark-tooltip
+                        [text]="relatedTo(row)"
+                        [placement]="$first ? 'bottom' : 'top'"
+                        [onlyWhenTruncated]="true"
+                      >
+                        <span class="block max-w-[235px] truncate cursor-default">{{ relatedTo(row) }}</span>
                       </app-dark-tooltip>
                     </td>
-                    <td class="py-3.5 px-5 text-center">
+                    <td class="py-3.5 px-3.5 text-center">
                       <button
                         type="button"
                         (click)="openSurveyDetails()"
@@ -286,11 +298,11 @@ type FilterSortField = 'survey' | 'surveyor' | 'submittedAt' | 'relatedTo';
           <div class="mt-4 space-y-2.5 text-[13px]">
             <div class="flex justify-between py-1.5 border-b border-[#F1F3F7]">
               <span class="text-[#7E869A]">Survey</span>
-              <span class="font-semibold text-[#111827]">{{ active.surveyFull || active.survey }}</span>
+              <span class="font-semibold text-[#111827]">{{ active.surveyName }}</span>
             </div>
             <div class="flex justify-between py-1.5 border-b border-[#F1F3F7]">
               <span class="text-[#7E869A]">Surveyor</span>
-              <span class="font-medium text-[#111827]">{{ active.surveyorFull || active.surveyor }}</span>
+              <span class="font-medium text-[#111827]">{{ active.surveyorName }}</span>
             </div>
             <div class="flex justify-between py-1.5 border-b border-[#F1F3F7]">
               <span class="text-[#7E869A]">Submitted at</span>
@@ -298,7 +310,7 @@ type FilterSortField = 'survey' | 'surveyor' | 'submittedAt' | 'relatedTo';
             </div>
             <div class="flex justify-between py-1.5">
               <span class="text-[#7E869A]">Related to</span>
-              <span class="font-medium text-[#111827]">{{ active.relatedToFull || active.relatedTo }}</span>
+              <span class="font-medium text-[#111827]">{{ relatedTo(active) }}</span>
             </div>
           </div>
           <div class="mt-5 flex justify-end">
@@ -327,7 +339,7 @@ export class FilterResultPage implements OnInit {
   readonly pageSize = signal(10);
   readonly activePage = signal(1);
   readonly isLoading = signal(false);
-  readonly selectedSurvey = signal<LatestSurveyRow | null>(null);
+  readonly selectedSurvey = signal<OverviewSurveyRecord | null>(null);
 
   readonly sectorValue = signal(EMPTY_OVERVIEW_FILTER.sector);
   readonly governorateValue = signal(EMPTY_OVERVIEW_FILTER.governorate);
@@ -370,15 +382,22 @@ export class FilterResultPage implements OnInit {
     const dir = this.sortAsc() ? 1 : -1;
     return [...this.filteredRows()].sort((a, b) => {
       if (field === 'submittedAt') {
-        const ta = new Date(a.submittedAt).getTime();
-        const tb = new Date(b.submittedAt).getTime();
-        if (!Number.isNaN(ta) && !Number.isNaN(tb)) {
-          return (ta - tb) * dir;
+        const ka = this.store.parseDisplayDateKey(a.submittedAt);
+        const kb = this.store.parseDisplayDateKey(b.submittedAt);
+        if (ka !== null && kb !== null) {
+          return (ka - kb) * dir;
         }
+      }
+      if (field === 'relatedTo') {
+        return this.relatedTo(a).localeCompare(this.relatedTo(b)) * dir;
       }
       return a[field].localeCompare(b[field]) * dir;
     });
   });
+
+  relatedTo(row: OverviewSurveyRecord): string {
+    return `${row.governorate} - ${row.facility}`;
+  }
 
   readonly totalPages = computed(() =>
     Math.max(1, Math.ceil(this.sortedRows().length / this.pageSize()))

@@ -11,7 +11,6 @@ import { TooltipPortalService } from '../../shared/tooltip-portal.service';
 type SurveyViewMode = 'table' | 'charts' | 'pie';
 type SurveySortField =
   | 'survey'
-  | 'submission'
   | 'completed'
   | 'pending'
   | 'average'
@@ -217,12 +216,6 @@ type SurveySortField =
                     </button>
                   </th>
                   <th class="py-3.5 px-4 whitespace-nowrap">
-                    <button type="button" (click)="toggleSort('submission')" class="inline-flex items-center gap-1 hover:text-[#111827] cursor-pointer">
-                      <span>Submission</span>
-                      <mat-icon class="!text-[15px] !w-[15px] !h-[15px] text-[#94A3B8]">swap_vert</mat-icon>
-                    </button>
-                  </th>
-                  <th class="py-3.5 px-4 whitespace-nowrap">
                     <button type="button" (click)="toggleSort('completed')" class="inline-flex items-center gap-1 hover:text-[#111827] cursor-pointer">
                       <span>Completed</span>
                       <mat-icon class="!text-[15px] !w-[15px] !h-[15px] text-[#94A3B8]">swap_vert</mat-icon>
@@ -275,7 +268,6 @@ type SurveySortField =
                         <span class="cursor-default">{{ row.survey }}</span>
                       </app-dark-tooltip>
                     </td>
-                    <td class="py-3.5 px-4 tabular-nums text-[#374151]">{{ row.submission }}</td>
                     <td class="py-3.5 px-4 tabular-nums text-[#374151]">{{ row.completed }}</td>
                     <td class="py-3.5 px-4 tabular-nums text-[#374151]">{{ row.pending }}</td>
                     <td class="py-3.5 px-4 tabular-nums text-[#374151]">{{ row.average }}%</td>

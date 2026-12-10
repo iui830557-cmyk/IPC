@@ -31,10 +31,8 @@ export const routes: Routes = [
       },
       {
         path: 'overview/critical-alerts/details',
-        loadComponent: () =>
-          import('./pages/critical-alert-details/critical-alert-details').then(
-            (m) => m.CriticalAlertDetailsPage
-          ),
+        pathMatch: 'full',
+        redirectTo: '/overview/critical-alerts',
       },
       {
         path: 'survey-level',
@@ -135,6 +133,11 @@ export const routes: Routes = [
           import('./pages/surveyor-statistics/surveyor-submissions').then(
             (m) => m.SurveyorSubmissionsPage
           ),
+      },
+      {
+        path: 'survey-details/:surveyId',
+        loadComponent: () =>
+          import('./pages/survey-details/survey-details').then((m) => m.SurveyDetailsPage),
       },
       {
         path: 'survey-details',

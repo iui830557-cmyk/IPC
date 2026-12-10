@@ -12,22 +12,18 @@ export interface HospitalTargetItem {
   percentage: number;
 }
 
-export interface CriticalAlertSummary {
+export interface CriticalAlertRecord {
   id: string;
-  alert: string;
-  hospitalsCount: number;
-  surveysCount: number;
-  lastRaised: string;
-  hospitalLabel: string;
-}
-
-export interface CriticalAlertDetailRow {
+  ruleName: string;
   hospital: string;
   division: string;
-  survey: string;
-  question: string;
-  surveyor: string;
-  date: string;
+  surveyId: string;
+  surveyName: string;
+  questionId: string;
+  questionText: string;
+  answer: string;
+  surveyorName: string;
+  raisedAt: string;
 }
 
 export interface LatestSurveyRow {
@@ -43,7 +39,16 @@ export interface LatestSurveyRow {
   sector: string;
   governorate: string;
   facility?: string;
-  coSurveyors?: string[];
+}
+
+export interface OverviewSurveyRecord {
+  id: string;
+  surveyName: string;
+  surveyorName: string;
+  sector: string;
+  governorate: string;
+  facility: string;
+  submittedAt: string;
 }
 
 export interface OverviewFilterState {
@@ -309,171 +314,106 @@ export class HealthTrackStore {
     { name: 'Mansoura Specialized', percentage: 76.8 },
   ];
 
-  readonly criticalAlerts: CriticalAlertSummary[] = [
+  readonly criticalAlerts: CriticalAlertRecord[] = [
     {
-      id: 'zero-stock-safety-supplies',
-      alert: 'Zero stock of safety supplies',
-      hospitalsCount: 4,
-      surveysCount: 4,
-      lastRaised: 'Jan 15, 2024',
-      hospitalLabel: '4 hospitals',
+      id: 'alt-1',
+      ruleName: 'Zero stock of safety supplies',
+      hospital: 'Fakous Emergency',
+      division: 'Emergency Division',
+      surveyId: 'srv-101',
+      surveyName: 'Patient Satisfaction',
+      questionId: 'q-101',
+      questionText: 'Are essential safety supplies (gloves, masks, gowns) stocked above minimum threshold?',
+      answer: 'No - Zero stock observed',
+      surveyorName: 'Hassan Mohamed',
+      raisedAt: 'Jan 22, 2024',
     },
     {
-      id: 'same-organism-cross-transmission',
-      alert: 'Same-organism cross-transmission',
-      hospitalsCount: 1,
-      surveysCount: 1,
-      lastRaised: 'Jan 15, 2024',
-      hospitalLabel: '1 hospital',
+      id: 'alt-2',
+      ruleName: 'Same-organism cross-transmission',
+      hospital: 'Bilbeis Central',
+      division: 'Intensive Care Unit',
+      surveyId: 'srv-102',
+      surveyName: 'Infection Prevention & Control',
+      questionId: 'q-102',
+      questionText: 'Were any same-organism cross-transmission clusters identified in the unit this month?',
+      answer: 'Yes - Two linked cases reported',
+      surveyorName: 'Sara Abdallah',
+      raisedAt: 'Jan 19, 2024',
     },
     {
-      id: 'no-isolation-area',
-      alert: 'No isolation area for droplet/airborne diseases',
-      hospitalsCount: 1,
-      surveysCount: 1,
-      lastRaised: 'Jan 15, 2024',
-      hospitalLabel: '1 hospital',
+      id: 'alt-3',
+      ruleName: 'No isolation area for droplet/airborne diseases',
+      hospital: 'Zagazig General',
+      division: 'Respiratory Ward',
+      surveyId: 'srv-103',
+      surveyName: 'Emergency Care Readiness',
+      questionId: 'q-103',
+      questionText: 'Is a dedicated segregated isolation area available for droplet/airborne cases?',
+      answer: 'No - No isolation room available',
+      surveyorName: 'Khaled Hassan',
+      raisedAt: 'Jan 15, 2024',
     },
     {
-      id: 'inadequate-ppe',
-      alert: 'Inadequate PPE for healthcare workers',
-      hospitalsCount: 2,
-      surveysCount: 1,
-      lastRaised: 'Feb 20, 2024',
-      hospitalLabel: '2 hospitals',
+      id: 'alt-4',
+      ruleName: 'Zero stock of safety supplies',
+      hospital: 'New Salhia Central',
+      division: 'Emergency Division',
+      surveyId: 'srv-104',
+      surveyName: 'Surgical Safety Checklist',
+      questionId: 'q-104',
+      questionText: 'Are sterile safety supplies and PPE kits stocked at all emergency bays?',
+      answer: 'No - Zero stock in emergency bay',
+      surveyorName: 'Mohamed Ali',
+      raisedAt: 'Jan 12, 2024',
     },
     {
-      id: 'lack-hand-sanitizing',
-      alert: 'Lack of hand sanitizing stations',
-      hospitalsCount: 3,
-      surveysCount: 1,
-      lastRaised: 'Mar 10, 2024',
-      hospitalLabel: '3 hospitals',
+      id: 'alt-5',
+      ruleName: 'Zero stock of safety supplies',
+      hospital: 'Al-Ashir (Health Insurance)',
+      division: 'Outpatient Clinic',
+      surveyId: 'srv-105',
+      surveyName: 'Medication Safety Audit',
+      questionId: 'q-105',
+      questionText: 'Are sharps containers and protective safety supplies stocked in every treatment room?',
+      answer: 'No - Out of stock across 3 rooms',
+      surveyorName: 'Rania El-Hossaini',
+      raisedAt: 'Jan 09, 2024',
     },
     {
-      id: 'unclear-emergency-protocols',
-      alert: 'Unclear emergency protocols for staff',
-      hospitalsCount: 4,
-      surveysCount: 2,
-      lastRaised: 'Apr 05, 2024',
-      hospitalLabel: '4 hospitals',
-    },
-    {
-      id: 'insufficient-ventilation',
-      alert: 'Insufficient ventilation in patient areas',
-      hospitalsCount: 5,
-      surveysCount: 1,
-      lastRaised: 'May 25, 2024',
-      hospitalLabel: '5 hospitals',
-    },
-    {
-      id: 'delay-vaccination-rollout',
-      alert: 'Delay in vaccination rollout',
-      hospitalsCount: 6,
-      surveysCount: 3,
-      lastRaised: 'Jun 15, 2024',
-      hospitalLabel: '6 hospitals',
-    },
-    {
-      id: 'limited-telehealth-access',
-      alert: 'Limited access to telehealth services',
-      hospitalsCount: 7,
-      surveysCount: 2,
-      lastRaised: 'Jul 30, 2024',
-      hospitalLabel: '7 hospitals',
-    },
-    {
-      id: 'insufficient-virtual-options',
-      alert: 'Insufficient availability of virtual healthcare options',
-      hospitalsCount: 7,
-      surveysCount: 2,
-      lastRaised: 'Aug 15, 2024',
-      hospitalLabel: '7 hospitals',
+      id: 'alt-6',
+      ruleName: 'Zero stock of safety supplies',
+      hospital: 'Fakous Fever Hospital',
+      division: 'Isolation Ward',
+      surveyId: 'srv-106',
+      surveyName: 'Hand Hygiene Compliance',
+      questionId: 'q-106',
+      questionText: 'Are N95 respirators and eye protection safety supplies replenished per shift?',
+      answer: 'No - Zero stock at shift handover',
+      surveyorName: 'Amina El-Sayed',
+      raisedAt: 'Jan 05, 2024',
     },
   ];
 
-  readonly alertDetailsRows: CriticalAlertDetailRow[] = [
-    {
-      hospital: 'Fakous Emergency',
-      division: 'Emergency',
-      survey: 'Patient Satisfaction',
-      question: 'Safety supplies stock',
-      surveyor: 'Hassan Mohamed',
-      date: 'Jan 15, 2024',
-    },
-    {
-      hospital: 'New Salhia Central',
-      division: 'Emergency',
-      survey: 'Patient Satisfaction',
-      question: 'Safety supplies stock',
-      surveyor: 'Hassan Mohamed',
-      date: 'Jan 15, 2024',
-    },
-    {
-      hospital: 'Al-Ashir (Health Insurance)',
-      division: 'Emergency',
-      survey: 'Patient Satisfaction',
-      question: 'Safety supplies stock',
-      surveyor: 'Hassan Mohamed',
-      date: 'Jan 15, 2024',
-    },
-    {
-      hospital: 'Senior Care',
-      division: 'Checkup',
-      survey: 'Experience Ratings',
-      question: 'Supplies Review',
-      surveyor: 'Grace Thompson',
-      date: 'Jan 21, 2024',
-    },
-    {
-      hospital: 'Fakous Fever',
-      division: 'Emergency',
-      survey: 'Patient Satisfaction',
-      question: 'Safety supplies stock',
-      surveyor: 'Hassan Mohamed',
-      date: 'Jan 15, 2024',
-    },
-    {
-      hospital: 'Healthy Hearts',
-      division: 'Routine Checkup',
-      survey: 'Patient Feedback',
-      question: 'Equipment Maintenance',
-      surveyor: 'Emily Carter',
-      date: 'Jan 16, 2024',
-    },
-    {
-      hospital: 'Vision Care',
-      division: 'Follow-up',
-      survey: 'Service Quality',
-      question: 'Inventory Check',
-      surveyor: 'James Smith',
-      date: 'Jan 17, 2024',
-    },
-    {
-      hospital: 'Diabetes Management',
-      division: 'Consultation',
-      survey: 'Care Ratings',
-      question: 'Medication Supply',
-      surveyor: 'Aisha Khan',
-      date: 'Jan 18, 2024',
-    },
-    {
-      hospital: "Women's Health",
-      division: 'Annual Exam',
-      survey: 'Satisfaction Survey',
-      question: 'Resource Availability',
-      surveyor: 'Lina Patel',
-      date: 'Jan 19, 2024',
-    },
-    {
-      hospital: "Children's Wellness",
-      division: 'Vaccination',
-      survey: 'Parental Feedback',
-      question: 'Stock Levels',
-      surveyor: 'David Lee',
-      date: 'Jan 20, 2024',
-    },
-  ];
+  getSortedCriticalAlerts(): CriticalAlertRecord[] {
+    return [...this.criticalAlerts].sort((a, b) => {
+      const ka = this.parseDisplayDateKey(a.raisedAt) ?? 0;
+      const kb = this.parseDisplayDateKey(b.raisedAt) ?? 0;
+      return kb - ka;
+    });
+  }
+
+  getCriticalAlertById(id: string): CriticalAlertRecord | null {
+    return this.criticalAlerts.find((item) => item.id === id) ?? null;
+  }
+
+  getCriticalAlertBySurveyId(surveyId: string): CriticalAlertRecord | null {
+    return this.criticalAlerts.find((item) => item.surveyId === surveyId) ?? null;
+  }
+
+  getCriticalAlertRuleNames(): string[] {
+    return Array.from(new Set(this.criticalAlerts.map((item) => item.ruleName)));
+  }
 
   readonly latestSurveys: LatestSurveyRow[] = [
     {
@@ -578,497 +518,351 @@ export class HealthTrackStore {
     },
   ];
 
-  readonly filterResultSurveys: LatestSurveyRow[] = [
-    // Curative Sector > Cairo > Kasr Al-Aini Hospital, Hassan Mohamed, Jan 01 - Jan 09, 2024
+  readonly filterResultSurveys: OverviewSurveyRecord[] = [
+    // Curative Sector -> Cairo -> Kasr Al-Aini Hospital (10 surveys across Jan, Feb, Mar)
     {
       id: 'fr1',
-      survey: 'Patient Satisfac...',
-      surveyFull: 'Patient Satisfaction',
-      surveyor: 'Hassan Moham...',
-      surveyorFull: 'Hassan Mohamed',
-      submittedAt: 'Jan 01, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '87.0%',
+      surveyName: 'Patient Satisfaction',
+      surveyorName: 'Hassan Mohamed',
       sector: 'Curative Sector',
       governorate: 'Cairo',
       facility: 'Kasr Al-Aini Hospital',
-      coSurveyors: ['Sara Abdallah'],
+      submittedAt: 'Jan 02, 2024',
     },
     {
       id: 'fr2',
-      survey: 'Infection Control',
-      surveyFull: 'Infection Prevention & Control',
-      surveyor: 'Hassan Moham...',
-      surveyorFull: 'Hassan Mohamed',
-      submittedAt: 'Jan 02, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '84.5%',
+      surveyName: 'Infection Prevention & Control',
+      surveyorName: 'Hassan Mohamed',
       sector: 'Curative Sector',
       governorate: 'Cairo',
       facility: 'Kasr Al-Aini Hospital',
-      coSurveyors: ['Mohamed Ali'],
+      submittedAt: 'Jan 04, 2024',
     },
     {
       id: 'fr3',
-      survey: 'Medication Saf...',
-      surveyFull: 'Medication Safety Audit',
-      surveyor: 'Hassan Moham...',
-      surveyorFull: 'Hassan Mohamed',
-      submittedAt: 'Jan 03, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '89.2%',
+      surveyName: 'Medication Safety Audit',
+      surveyorName: 'Hassan Mohamed',
       sector: 'Curative Sector',
       governorate: 'Cairo',
       facility: 'Kasr Al-Aini Hospital',
+      submittedAt: 'Jan 07, 2024',
     },
     {
       id: 'fr4',
-      survey: 'Emergency Care',
-      surveyFull: 'Emergency Department Readiness',
-      surveyor: 'Hassan Moham...',
-      surveyorFull: 'Hassan Mohamed',
-      submittedAt: 'Jan 04, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '81.0%',
+      surveyName: 'Emergency Care Readiness',
+      surveyorName: 'Hassan Mohamed',
       sector: 'Curative Sector',
       governorate: 'Cairo',
       facility: 'Kasr Al-Aini Hospital',
+      submittedAt: 'Jan 09, 2024',
     },
     {
       id: 'fr5',
-      survey: 'Surgical Safety',
-      surveyFull: 'Surgical Safety Checklist',
-      surveyor: 'Mohamed Ali',
-      surveyorFull: 'Mohamed Ali',
-      submittedAt: 'Jan 05, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '91.4%',
+      surveyName: 'Surgical Safety Checklist',
+      surveyorName: 'Mohamed Ali',
       sector: 'Curative Sector',
       governorate: 'Cairo',
       facility: 'Kasr Al-Aini Hospital',
-      coSurveyors: ['Hassan Mohamed'],
+      submittedAt: 'Jan 05, 2024',
     },
     {
       id: 'fr6',
-      survey: 'Hand Hygiene',
-      surveyFull: 'Hand Hygiene Compliance',
-      surveyor: 'Hassan Moham...',
-      surveyorFull: 'Hassan Mohamed',
-      submittedAt: 'Jan 05, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '86.3%',
+      surveyName: 'Hand Hygiene Compliance',
+      surveyorName: 'Sara Abdallah',
       sector: 'Curative Sector',
       governorate: 'Cairo',
       facility: 'Kasr Al-Aini Hospital',
+      submittedAt: 'Jan 08, 2024',
     },
     {
       id: 'fr7',
-      survey: 'Patient Rights',
-      surveyFull: 'Patient Rights & Privacy',
-      surveyor: 'Hassan Moham...',
-      surveyorFull: 'Hassan Mohamed',
-      submittedAt: 'Jan 06, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '88.1%',
+      surveyName: 'Radiology Safety Audit',
+      surveyorName: 'Hassan Mohamed',
       sector: 'Curative Sector',
       governorate: 'Cairo',
       facility: 'Kasr Al-Aini Hospital',
+      submittedAt: 'Jan 18, 2024',
     },
     {
       id: 'fr8',
-      survey: 'Lab Quality',
-      surveyFull: 'Clinical Laboratory Quality',
-      surveyor: 'Hassan Moham...',
-      surveyorFull: 'Hassan Mohamed',
-      submittedAt: 'Jan 07, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '85.8%',
+      surveyName: 'Patient Rights & Privacy',
+      surveyorName: 'Mohamed Ali',
       sector: 'Curative Sector',
       governorate: 'Cairo',
       facility: 'Kasr Al-Aini Hospital',
+      submittedAt: 'Jan 24, 2024',
     },
     {
       id: 'fr9',
-      survey: 'Waste Mgmt',
-      surveyFull: 'Medical Waste Management',
-      surveyor: 'Sara Abdallah',
-      surveyorFull: 'Sara Abdallah',
-      submittedAt: 'Jan 07, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '83.7%',
+      surveyName: 'ICU Safety & Monitoring',
+      surveyorName: 'Hassan Mohamed',
       sector: 'Curative Sector',
       governorate: 'Cairo',
       facility: 'Kasr Al-Aini Hospital',
-      coSurveyors: ['Hassan Mohamed'],
+      submittedAt: 'Feb 08, 2024',
     },
     {
       id: 'fr10',
-      survey: 'Triage Protocol',
-      surveyFull: 'Triage & Intake Protocol',
-      surveyor: 'Hassan Moham...',
-      surveyorFull: 'Hassan Mohamed',
-      submittedAt: 'Jan 08, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '90.2%',
+      surveyName: 'Triage & Intake Protocol',
+      surveyorName: 'Hassan Mohamed',
       sector: 'Curative Sector',
       governorate: 'Cairo',
       facility: 'Kasr Al-Aini Hospital',
+      submittedAt: 'Mar 05, 2024',
     },
+
+    // Curative Sector -> Cairo -> El-Demerdash Hospital (4 surveys)
     {
       id: 'fr11',
-      survey: 'ICU Monitoring',
-      surveyFull: 'ICU Safety & Monitoring',
-      surveyor: 'Hassan Moham...',
-      surveyorFull: 'Hassan Mohamed',
-      submittedAt: 'Jan 08, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '87.9%',
+      surveyName: 'Patient Satisfaction',
+      surveyorName: 'Mohamed Ali',
       sector: 'Curative Sector',
       governorate: 'Cairo',
-      facility: 'Kasr Al-Aini Hospital',
+      facility: 'El-Demerdash Hospital',
+      submittedAt: 'Jan 06, 2024',
     },
     {
       id: 'fr12',
-      survey: 'Patient Satisfac...',
-      surveyFull: 'Patient Satisfaction Follow-up',
-      surveyor: 'Hassan Moham...',
-      surveyorFull: 'Hassan Mohamed',
-      submittedAt: 'Jan 09, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '92.0%',
+      surveyName: 'Clinical Laboratory Quality',
+      surveyorName: 'Rania El-Hossaini',
       sector: 'Curative Sector',
       governorate: 'Cairo',
-      facility: 'Kasr Al-Aini Hospital',
+      facility: 'El-Demerdash Hospital',
+      submittedAt: 'Jan 14, 2024',
     },
-    // Same facility & surveyor, OUTSIDE 01/01/2024 - 09/01/2024
     {
       id: 'fr13',
-      survey: 'Radiology Audit',
-      surveyFull: 'Radiology Safety Audit',
-      surveyor: 'Hassan Moham...',
-      surveyorFull: 'Hassan Mohamed',
-      submittedAt: 'Jan 12, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '85.4%',
+      surveyName: 'Medical Waste Management',
+      surveyorName: 'Hassan Mohamed',
       sector: 'Curative Sector',
       governorate: 'Cairo',
-      facility: 'Kasr Al-Aini Hospital',
+      facility: 'El-Demerdash Hospital',
+      submittedAt: 'Feb 14, 2024',
     },
     {
       id: 'fr14',
-      survey: 'Staff Safety',
-      surveyFull: 'Staff Occupational Safety',
-      surveyor: 'Hassan Moham...',
-      surveyorFull: 'Hassan Mohamed',
-      submittedAt: 'Jan 15, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '88.6%',
+      surveyName: 'Outpatient Care Experience',
+      surveyorName: 'Mohamed Ali',
       sector: 'Curative Sector',
       governorate: 'Cairo',
-      facility: 'Kasr Al-Aini Hospital',
+      facility: 'El-Demerdash Hospital',
+      submittedAt: 'Mar 11, 2024',
     },
+
+    // Curative Sector -> Giza -> Giza General Hospital (3 surveys)
     {
       id: 'fr15',
-      survey: 'Equipment Check',
-      surveyFull: 'Biomedical Equipment Check',
-      surveyor: 'Hassan Moham...',
-      surveyorFull: 'Hassan Mohamed',
-      submittedAt: 'Jan 18, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '84.0%',
+      surveyName: 'Surgical Safety Checklist',
+      surveyorName: 'Khaled Hassan',
       sector: 'Curative Sector',
-      governorate: 'Cairo',
-      facility: 'Kasr Al-Aini Hospital',
+      governorate: 'Giza',
+      facility: 'Giza General Hospital',
+      submittedAt: 'Jan 05, 2024',
     },
-    // Same facility, different surveyors (inside and outside default date range)
     {
       id: 'fr16',
-      survey: 'Outpatient Care',
-      surveyFull: 'Outpatient Care Experience',
-      surveyor: 'Mohamed Ali',
-      surveyorFull: 'Mohamed Ali',
-      submittedAt: 'Jan 04, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '89.0%',
+      surveyName: 'Discharge Planning Quality',
+      surveyorName: 'Mohamed Ali',
       sector: 'Curative Sector',
-      governorate: 'Cairo',
-      facility: 'Kasr Al-Aini Hospital',
+      governorate: 'Giza',
+      facility: 'Giza General Hospital',
+      submittedAt: 'Feb 19, 2024',
     },
     {
       id: 'fr17',
-      survey: 'Discharge Plan',
-      surveyFull: 'Discharge Planning Quality',
-      surveyor: 'Sara Abdallah',
-      surveyorFull: 'Sara Abdallah',
-      submittedAt: 'Jan 16, 2024',
-      relatedTo: 'Cairo-Kasr...',
-      relatedToFull: 'Cairo-Al Sayeda Zeinab-Kasr Al-Aini Hospital',
-      score: '86.7%',
+      surveyName: 'Biomedical Equipment Check',
+      surveyorName: 'Hassan Mohamed',
       sector: 'Curative Sector',
-      governorate: 'Cairo',
-      facility: 'Kasr Al-Aini Hospital',
+      governorate: 'Giza',
+      facility: 'Giza General Hospital',
+      submittedAt: 'Mar 12, 2024',
     },
-    // Curative Sector > Cairo > El-Demerdash Hospital
+
+    // Curative Sector -> Giza -> Al-Sofia Central Hospital (3 surveys)
     {
       id: 'fr18',
-      survey: 'Patient Satisfac...',
-      surveyFull: 'Patient Satisfaction',
-      surveyor: 'Mohamed Ali',
-      surveyorFull: 'Mohamed Ali',
-      submittedAt: 'Jan 04, 2024',
-      relatedTo: 'Cairo-El D...',
-      relatedToFull: 'Cairo-Abbassia-El-Demerdash Hospital',
-      score: '84.2%',
+      surveyName: 'Patient Satisfaction',
+      surveyorName: 'Sara Abdallah',
       sector: 'Curative Sector',
-      governorate: 'Cairo',
-      facility: 'El-Demerdash Hospital',
+      governorate: 'Giza',
+      facility: 'Al-Sofia Central Hospital',
+      submittedAt: 'Jan 15, 2024',
     },
     {
       id: 'fr19',
-      survey: 'Infection Control',
-      surveyFull: 'Infection Prevention & Control',
-      surveyor: 'Rania El-Hos...',
-      surveyorFull: 'Rania El-Hossaini',
-      submittedAt: 'Jan 14, 2024',
-      relatedTo: 'Cairo-El D...',
-      relatedToFull: 'Cairo-Abbassia-El-Demerdash Hospital',
-      score: '82.1%',
+      surveyName: 'Emergency Care Readiness',
+      surveyorName: 'Khaled Hassan',
       sector: 'Curative Sector',
-      governorate: 'Cairo',
-      facility: 'El-Demerdash Hospital',
+      governorate: 'Giza',
+      facility: 'Al-Sofia Central Hospital',
+      submittedAt: 'Feb 04, 2024',
     },
     {
       id: 'fr20',
-      survey: 'Medication Saf...',
-      surveyFull: 'Medication Safety Audit',
-      surveyor: 'Mohamed Ali',
-      surveyorFull: 'Mohamed Ali',
-      submittedAt: 'Jan 22, 2024',
-      relatedTo: 'Cairo-El D...',
-      relatedToFull: 'Cairo-Abbassia-El-Demerdash Hospital',
-      score: '87.5%',
-      sector: 'Curative Sector',
-      governorate: 'Cairo',
-      facility: 'El-Demerdash Hospital',
-    },
-    // Curative Sector > Giza > Al-Sofia Central & Giza General Hospital
-    {
-      id: 'fr21',
-      survey: 'Patient Satisfac...',
-      surveyFull: 'Patient Satisfaction',
-      surveyor: 'Mohamed Ali',
-      surveyorFull: 'Mohamed Ali',
-      submittedAt: 'Jan 03, 2024',
-      relatedTo: 'Giza-Al S...',
-      relatedToFull: 'Giza-Dokki-Al-Sofia Central',
-      score: '74.5%',
+      surveyName: 'Staff Occupational Safety',
+      surveyorName: 'Khaled Hassan',
       sector: 'Curative Sector',
       governorate: 'Giza',
-      facility: 'Al-Sofia Central',
+      facility: 'Al-Sofia Central Hospital',
+      submittedAt: 'Mar 19, 2024',
+    },
+
+    // Preventive Sector -> Alexandria -> Alexandria Preventive Center (3 surveys)
+    {
+      id: 'fr21',
+      surveyName: 'Immunization Cold-Chain Audit',
+      surveyorName: 'Amina El-Sayed',
+      sector: 'Preventive Sector',
+      governorate: 'Alexandria',
+      facility: 'Alexandria Preventive Center',
+      submittedAt: 'Jan 03, 2024',
     },
     {
       id: 'fr22',
-      survey: 'Emergency Care',
-      surveyFull: 'Emergency Department Readiness',
-      surveyor: 'Khaled Hassan',
-      surveyorFull: 'Khaled Hassan',
-      submittedAt: 'Jan 16, 2024',
-      relatedTo: 'Giza-Al S...',
-      relatedToFull: 'Giza-Dokki-Al-Sofia Central',
-      score: '68.9%',
-      sector: 'Curative Sector',
-      governorate: 'Giza',
-      facility: 'Al-Sofia Central',
+      surveyName: 'Preventive Sanitation Audit',
+      surveyorName: 'Rania El-Hossaini',
+      sector: 'Preventive Sector',
+      governorate: 'Alexandria',
+      facility: 'Alexandria Preventive Center',
+      submittedAt: 'Feb 11, 2024',
     },
     {
       id: 'fr23',
-      survey: 'Surgical Safety',
-      surveyFull: 'Surgical Safety Checklist',
-      surveyor: 'Khaled Hassan',
-      surveyorFull: 'Khaled Hassan',
-      submittedAt: 'Jan 06, 2024',
-      relatedTo: 'Giza-Giza...',
-      relatedToFull: 'Giza-Mohandessin-Giza General Hospital',
-      score: '79.3%',
-      sector: 'Curative Sector',
-      governorate: 'Giza',
-      facility: 'Giza General Hospital',
+      surveyName: 'Vaccination Coverage Review',
+      surveyorName: 'Amina El-Sayed',
+      sector: 'Preventive Sector',
+      governorate: 'Alexandria',
+      facility: 'Alexandria Preventive Center',
+      submittedAt: 'Mar 07, 2024',
     },
+
+    // Preventive Sector -> Alexandria -> Shatby Maternal Clinic (2 surveys)
     {
       id: 'fr24',
-      survey: 'Hand Hygiene',
-      surveyFull: 'Hand Hygiene Compliance',
-      surveyor: 'Dina Mohamed',
-      surveyorFull: 'Dina Mohamed',
-      submittedAt: 'Jan 20, 2024',
-      relatedTo: 'Giza-Giza...',
-      relatedToFull: 'Giza-Mohandessin-Giza General Hospital',
-      score: '80.4%',
-      sector: 'Curative Sector',
-      governorate: 'Giza',
-      facility: 'Giza General Hospital',
+      surveyName: 'Maternal Care Assessment',
+      surveyorName: 'Rania El-Hossaini',
+      sector: 'Preventive Sector',
+      governorate: 'Alexandria',
+      facility: 'Shatby Maternal Clinic',
+      submittedAt: 'Jan 21, 2024',
     },
-    // Curative Sector > Alexandria > Alexandria Main
     {
       id: 'fr25',
-      survey: 'Patient Satisfac...',
-      surveyFull: 'Patient Satisfaction',
-      surveyor: 'Amina El-Sayed',
-      surveyorFull: 'Amina El-Sayed',
-      submittedAt: 'Jan 08, 2024',
-      relatedTo: 'Alexandria...',
-      relatedToFull: 'Alexandria-Shatby-Alexandria Main',
-      score: '81.5%',
-      sector: 'Curative Sector',
+      surveyName: 'Infection Prevention & Control',
+      surveyorName: 'Rania El-Hossaini',
+      sector: 'Preventive Sector',
       governorate: 'Alexandria',
-      facility: 'Alexandria Main',
+      facility: 'Shatby Maternal Clinic',
+      submittedAt: 'Mar 16, 2024',
     },
+
+    // Preventive Sector -> Sharqia -> Zagazig Preventive Center (2 surveys)
     {
       id: 'fr26',
-      survey: 'ICU Monitoring',
-      surveyFull: 'ICU Safety & Monitoring',
-      surveyor: 'Tamer Nour',
-      surveyorFull: 'Tamer Nour',
-      submittedAt: 'Jan 25, 2024',
-      relatedTo: 'Alexandria...',
-      relatedToFull: 'Alexandria-Shatby-Alexandria Main',
-      score: '83.2%',
-      sector: 'Curative Sector',
-      governorate: 'Alexandria',
-      facility: 'Alexandria Main',
+      surveyName: 'Facility Water & Sanitation',
+      surveyorName: 'Amina El-Sayed',
+      sector: 'Preventive Sector',
+      governorate: 'Sharqia',
+      facility: 'Zagazig Preventive Center',
+      submittedAt: 'Feb 06, 2024',
     },
-    // Preventive Sector
     {
       id: 'fr27',
-      survey: 'Immunization',
-      surveyFull: 'Immunization Cold-Chain Audit',
-      surveyor: 'Sara Abdallah',
-      surveyorFull: 'Sara Abdallah',
-      submittedAt: 'Jan 05, 2024',
-      relatedTo: 'Cairo-Prev...',
-      relatedToFull: 'Cairo-Nasr City-Cairo Preventive Center',
-      score: '93.1%',
+      surveyName: 'Community Outreach Review',
+      surveyorName: 'Mohamed Ali',
       sector: 'Preventive Sector',
-      governorate: 'Cairo',
-      facility: 'Cairo Preventive Center',
+      governorate: 'Sharqia',
+      facility: 'Zagazig Preventive Center',
+      submittedAt: 'Mar 22, 2024',
     },
+
+    // Health Insurance -> Luxor -> Luxor International Hospital (3 surveys)
     {
       id: 'fr28',
-      survey: 'Water Quality',
-      surveyFull: 'Facility Water & Sanitation',
-      surveyor: 'Khaled Hassan',
-      surveyorFull: 'Khaled Hassan',
-      submittedAt: 'Jan 07, 2024',
-      relatedTo: 'Aswan-Asw...',
-      relatedToFull: 'Aswan-Central-Aswan University',
-      score: '79.0%',
-      sector: 'Preventive Sector',
-      governorate: 'Aswan',
-      facility: 'Aswan University',
-    },
-    {
-      id: 'fr29',
-      survey: 'Vaccination',
-      surveyFull: 'Vaccination Coverage Review',
-      surveyor: 'Hassan Moham...',
-      surveyorFull: 'Hassan Mohamed',
-      submittedAt: 'Jan 09, 2024',
-      relatedTo: 'Sharqia-Ab...',
-      relatedToFull: 'Sharqia-Abu Kabir-Abu Kabir Central',
-      score: '72.4%',
-      sector: 'Preventive Sector',
-      governorate: 'Sharqia',
-      facility: 'Abu Kabir Central',
-      coSurveyors: ['Youssef Ibrahim'],
-    },
-    {
-      id: 'fr30',
-      survey: 'Sanitation Audit',
-      surveyFull: 'Preventive Sanitation Audit',
-      surveyor: 'Youssef Ibrah...',
-      surveyorFull: 'Youssef Ibrahim',
-      submittedAt: 'Jan 19, 2024',
-      relatedTo: 'Sharqia-Za...',
-      relatedToFull: 'Sharqia-Zagazig-Zagazig General',
-      score: '75.8%',
-      sector: 'Preventive Sector',
-      governorate: 'Sharqia',
-      facility: 'Zagazig General',
-    },
-    // Health Insurance
-    {
-      id: 'fr31',
-      survey: 'Claim Quality',
-      surveyFull: 'Patient Intake & Claims Quality',
-      surveyor: 'Tamer Nour',
-      surveyorFull: 'Tamer Nour',
-      submittedAt: 'Jan 02, 2024',
-      relatedTo: 'Cairo-Nasr...',
-      relatedToFull: 'Cairo-Nasr City-Nasr City Insurance Hospital',
-      score: '90.8%',
-      sector: 'Health Insurance',
-      governorate: 'Cairo',
-      facility: 'Nasr City Insurance Hospital',
-    },
-    {
-      id: 'fr32',
-      survey: 'Patient Satisfac...',
-      surveyFull: 'Patient Satisfaction',
-      surveyor: 'Youssef Ibrah...',
-      surveyorFull: 'Youssef Ibrahim',
-      submittedAt: 'Jan 15, 2024',
-      relatedTo: 'Luxor-Lux...',
-      relatedToFull: 'Luxor-East Bank-Luxor International Hospital',
-      score: '89.4%',
+      surveyName: 'Patient Intake & Claims Quality',
+      surveyorName: 'Youssef Ibrahim',
       sector: 'Health Insurance',
       governorate: 'Luxor',
       facility: 'Luxor International Hospital',
+      submittedAt: 'Jan 08, 2024',
     },
-    // University Hospitals
+    {
+      id: 'fr29',
+      surveyName: 'Patient Satisfaction',
+      surveyorName: 'Amina El-Sayed',
+      sector: 'Health Insurance',
+      governorate: 'Luxor',
+      facility: 'Luxor International Hospital',
+      submittedAt: 'Feb 18, 2024',
+    },
+    {
+      id: 'fr30',
+      surveyName: 'Pharmacy Dispensing Audit',
+      surveyorName: 'Youssef Ibrahim',
+      sector: 'Health Insurance',
+      governorate: 'Luxor',
+      facility: 'Luxor International Hospital',
+      submittedAt: 'Mar 03, 2024',
+    },
+
+    // Health Insurance -> Aswan -> Aswan Insurance Hospital (2 surveys)
+    {
+      id: 'fr31',
+      surveyName: 'Emergency Care Readiness',
+      surveyorName: 'Youssef Ibrahim',
+      sector: 'Health Insurance',
+      governorate: 'Aswan',
+      facility: 'Aswan Insurance Hospital',
+      submittedAt: 'Jan 27, 2024',
+    },
+    {
+      id: 'fr32',
+      surveyName: 'Medication Safety Audit',
+      surveyorName: 'Sara Abdallah',
+      sector: 'Health Insurance',
+      governorate: 'Aswan',
+      facility: 'Aswan Insurance Hospital',
+      submittedAt: 'Feb 25, 2024',
+    },
+
+    // University Hospitals -> Dakahlia -> Mansoura University Hospital (2 surveys)
     {
       id: 'fr33',
-      survey: 'Teaching Ward',
-      surveyFull: 'Teaching Ward Supervision',
-      surveyor: 'Sara Abdallah',
-      surveyorFull: 'Sara Abdallah',
-      submittedAt: 'Jan 04, 2024',
-      relatedTo: 'Cairo-Teac...',
-      relatedToFull: 'Cairo-Manial-Kasr Al-Aini Teaching Wing',
-      score: '88.0%',
+      surveyName: 'Teaching Ward Supervision',
+      surveyorName: 'Sara Abdallah',
       sector: 'University Hospitals',
-      governorate: 'Cairo',
-      facility: 'Kasr Al-Aini Teaching Wing',
-      coSurveyors: ['Hassan Mohamed'],
+      governorate: 'Dakahlia',
+      facility: 'Mansoura University Hospital',
+      submittedAt: 'Jan 12, 2024',
     },
     {
       id: 'fr34',
-      survey: 'Clinical Audit',
-      surveyFull: 'University Clinical Audit',
-      surveyor: 'Dina Mohamed',
-      surveyorFull: 'Dina Mohamed',
-      submittedAt: 'Feb 05, 2024',
-      relatedTo: 'Mansoura-M...',
-      relatedToFull: 'Mansoura-Central-Mansoura Specialized',
-      score: '76.8%',
+      surveyName: 'University Clinical Audit',
+      surveyorName: 'Sara Abdallah',
       sector: 'University Hospitals',
-      governorate: 'Mansoura',
-      facility: 'Mansoura Specialized',
+      governorate: 'Dakahlia',
+      facility: 'Mansoura University Hospital',
+      submittedAt: 'Mar 20, 2024',
+    },
+
+    // University Hospitals -> Assiut -> Assiut University Hospital (2 surveys)
+    {
+      id: 'fr35',
+      surveyName: 'Hand Hygiene Compliance',
+      surveyorName: 'Khaled Hassan',
+      sector: 'University Hospitals',
+      governorate: 'Assiut',
+      facility: 'Assiut University Hospital',
+      submittedAt: 'Feb 21, 2024',
+    },
+    {
+      id: 'fr36',
+      surveyName: 'ICU Safety & Monitoring',
+      surveyorName: 'Khaled Hassan',
+      sector: 'University Hospitals',
+      governorate: 'Assiut',
+      facility: 'Assiut University Hospital',
+      submittedAt: 'Mar 24, 2024',
     },
   ];
 
@@ -1222,7 +1016,7 @@ export class HealthTrackStore {
   // Active filter values for Overview -> Filter Result
   readonly overviewFilter = signal<OverviewFilterState>({ ...EMPTY_OVERVIEW_FILTER });
 
-  getSurveysInDateRange(date: string): LatestSurveyRow[] {
+  getSurveysInDateRange(date: string): OverviewSurveyRecord[] {
     const dateRange = this.parseDateRange(date);
     if (!dateRange) {
       return this.filterResultSurveys;
@@ -1256,8 +1050,7 @@ export class HealthTrackStore {
               (!sector || row.sector === sector) &&
               (!governorate || row.governorate === governorate)
           )
-          .map((row) => row.facility ?? '')
-          .filter(Boolean)
+          .map((row) => row.facility)
       )
     );
   }
@@ -1275,10 +1068,9 @@ export class HealthTrackStore {
             (row) =>
               (!sector || row.sector === sector) &&
               (!governorate || row.governorate === governorate) &&
-              (!facility || (row.facility ?? '') === facility)
+              (!facility || row.facility === facility)
           )
-          .flatMap((row) => [row.surveyorFull ?? row.surveyor, ...(row.coSurveyors ?? [])])
-          .filter(Boolean)
+          .map((row) => row.surveyorName)
       )
     );
   }
@@ -1308,7 +1100,7 @@ export class HealthTrackStore {
     };
   }
 
-  getFilteredSurveys(filter: OverviewFilterState): LatestSurveyRow[] {
+  getFilteredSurveys(filter: OverviewFilterState): OverviewSurveyRecord[] {
     const dateRange = this.parseDateRange(filter.date);
 
     return this.filterResultSurveys.filter((row) => {
@@ -1318,16 +1110,11 @@ export class HealthTrackStore {
       if (filter.governorate && row.governorate !== filter.governorate) {
         return false;
       }
-      if (filter.facility && (row.facility ?? '') !== filter.facility) {
+      if (filter.facility && row.facility !== filter.facility) {
         return false;
       }
-      if (filter.surveyor) {
-        const leadName = row.surveyorFull ?? row.surveyor;
-        const isLead = leadName === filter.surveyor;
-        const isCoSurveyor = row.coSurveyors?.includes(filter.surveyor) ?? false;
-        if (!isLead && !isCoSurveyor) {
-          return false;
-        }
+      if (filter.surveyor && row.surveyorName !== filter.surveyor) {
+        return false;
       }
       if (dateRange) {
         const rowDateKey = this.parseDisplayDateKey(row.submittedAt);
@@ -1339,7 +1126,15 @@ export class HealthTrackStore {
     });
   }
 
-  private parseDisplayDateKey(displayDate: string): number | null {
+  parseDisplayDateKey(displayDate: string): number | null {
+    const m = /^([A-Za-z]{3})\s+(\d{1,2}),\s+(\d{4})$/.exec(displayDate.trim());
+    if (m) {
+      const shortMonths = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+      const mIdx = shortMonths.indexOf(m[1].toLowerCase());
+      if (mIdx !== -1) {
+        return Number(m[3]) * 10000 + (mIdx + 1) * 100 + Number(m[2]);
+      }
+    }
     const parsed = new Date(displayDate);
     if (Number.isNaN(parsed.getTime())) {
       return null;
@@ -1347,7 +1142,7 @@ export class HealthTrackStore {
     return parsed.getFullYear() * 10000 + (parsed.getMonth() + 1) * 100 + parsed.getDate();
   }
 
-  private parseDateRange(raw: string): { start: number; end: number } | null {
+  parseDateRange(raw: string): { start: number; end: number } | null {
     const trimmed = raw.trim();
     if (!trimmed) {
       return null;

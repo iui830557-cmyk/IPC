@@ -429,7 +429,7 @@ export class DashboardShell {
   readonly currentUrl = signal(this.router.url);
   readonly isDetailExportPage = computed(() => {
     const path = this.currentUrl().split('?')[0].split('#')[0];
-    return path === '/survey-details' || path.startsWith('/action-plan/details');
+    return path.startsWith('/survey-details') || path.startsWith('/action-plan/details');
   });
 
   constructor() {
