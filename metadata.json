@@ -1,0 +1,8 @@
+{
+  "name": "HealthTrack M\u0026E",
+  "description": "Healthcare Monitoring \u0026 Evaluation dashboard for survey tracking, critical hospital alerts, and corrective action plans.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
