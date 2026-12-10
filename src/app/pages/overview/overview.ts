@@ -685,7 +685,7 @@ export class OverviewPage implements OnInit {
       alert,
       referenceEl,
       [
-        { label: 'Hospital', value: alert.hospital },
+        { label: 'Facilities', value: alert.hospital },
         { label: 'Division', value: alert.division },
         { label: 'Survey', value: alert.surveyName },
         { label: 'Question', value: alert.questionText },

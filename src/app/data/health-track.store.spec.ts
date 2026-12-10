@@ -229,7 +229,7 @@ describe('Critical Alerts Feature', () => {
       const portalTooltip = document.body.querySelector('[data-alert-detail-tooltip="true"]');
       expect(portalTooltip).not.toBeNull();
       const tipText = portalTooltip?.textContent ?? '';
-      expect(tipText).toContain('Hospital');
+      expect(tipText).toContain('Facilities');
       expect(tipText).toContain('Fakous Emergency');
       expect(tipText).toContain('Division');
       expect(tipText).toContain('Emergency Division');
